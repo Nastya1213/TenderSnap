@@ -14,6 +14,7 @@ const PARSER_FILES = [
   "parsers/zakazrf.js",
   "parsers/tektorg.js",
   "parsers/rt_roseltorg.js",
+  "parsers/astgoz.js",
   "core.js"
 ];
 
