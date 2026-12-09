@@ -1,5 +1,7 @@
+
 const PARSER_FILES = [
   "utils.js",
+  "parsers/json-extractor.js",
   "parsers/saby.js",
   "parsers/zakupki.js",
   "parsers/kontur.js",

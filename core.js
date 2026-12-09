@@ -1,3 +1,4 @@
+
 (async () => {
   const { parsers, detectors, utils } = window.TenderSnap;
 
@@ -74,7 +75,32 @@
     return;
   }
 
-  const data = await parsers[matchedKey](utils);
+  let data = await parsers[matchedKey](utils);
+
+  // JSON extraction is a fallback: it fills only fields the site parser did not find.
+  // Existing, site-specific parser values always take priority.
+  const jsonExtractor = window.TenderSnap.jsonExtractor;
+  if (jsonExtractor && typeof jsonExtractor.extract === "function") {
+    try {
+      const jsonResult = jsonExtractor.extract();
+      const jsonData = jsonResult?.data || {};
+      const isMissing = (value) => {
+        const text = String(value ?? "").trim().toLowerCase();
+        return !text || text === "не найдено" || text === "не указано" || text === "не определено";
+      };
+
+      for (const field of ["number", "name", "organizer", "place", "deadline", "finance"]) {
+        if (isMissing(data[field]) && !isMissing(jsonData[field])) {
+          data[field] = jsonData[field];
+        }
+      }
+
+      console.info("[TenderSnap] JSON extractor diagnostics:", jsonResult?.diagnostics || {});
+      console.info("[TenderSnap] JSON fallback fields:", jsonResult?.data || {});
+    } catch (error) {
+      console.warn("[TenderSnap] JSON extraction failed; keeping DOM parser result.", error);
+    }
+  }
 
   const resultText =
 `Номер: ${data.number}
